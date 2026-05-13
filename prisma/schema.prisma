@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Kullanici {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  sifre     String
+  ad        String
+  rol       Rol      @default(TEMSILCI)
+  aktif     Boolean  @default(true)
+  odemeler  Odeme[]
+  musteriler Musteri[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Rol {
+  ADMIN
+  TEMSILCI
+}
+
+model Musteri {
+  id         String    @id @default(cuid())
+  kod        String    @unique
+  ad         String
+  telefon    String?
+  email      String?
+  sehir      String?
+  temsilci   Kullanici? @relation(fields: [temsilciId], references: [id])
+  temsilciId String?
+  borclar    Borc[]
+  odemeler   Odeme[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Borc {
+  id            String    @id @default(cuid())
+  musteri       Musteri   @relation(fields: [musteriId], references: [id])
+  musteriId     String
+  belgeNo       String?
+  tutar         Float
+  vadeTarihi    DateTime
+  belgeTarihi   DateTime
+  durum         BorcDurum @default(BEKLIYOR)
+  aciklama      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+enum BorcDurum {
+  BEKLIYOR
+  KISMI
+  ODENDI
+  GECIKTI
+}
+
+model Odeme {
+  id           String    @id @default(cuid())
+  musteri      Musteri   @relation(fields: [musteriId], references: [id])
+  musteriId    String
+  tutar        Float
+  odenmeTarihi DateTime
+  yontem       String?
+  aciklama     String?
+  kaydeden     Kullanici? @relation(fields: [kullaniciId], references: [id])
+  kullaniciId  String?
+  createdAt    DateTime  @default(now())
+}
